@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connexion</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+      }
+      .login-card {
+        background: #fff;
+        width: 380px;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      }
+      .login-card h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #333;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-group label {
+        font-size: 0.85rem;
+        color: #555;
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        outline: none;
+        transition: 0.3s;
+      }
+      input:focus {
+        border-color: #4facfe;
+        box-shadow: 0 0 0 2px rgba(79, 172, 254, 0.2);
+      }
+
+      .btn-submit {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #4facfe, #00c6ff);
+        color: #fff;
+        font-size: 1rem;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: 0.3s;
+      }
+      .btn-submit:hover {
+        opacity: 0.9;
+      }
+
+      .footer-text {
+        text-align: center;
+        margin-top: 12px;
+        font-size: 0.85rem;
+        color: #777;
+      }
+      .footer-text a {
+        color: #4facfe;
+        text-decoration: none;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-card">
+      <h2>Se connecter</h2>
+      <form id="loginForm">
+        <div id="message" style="text-align: center; margin: 10px 0"></div>
+        <div class="form-group">
+          <label>Email</label>
+          <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="exemple@mail.com"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <input
+            type="password"
+            name="mot_passe"
+            id="password"
+            placeholder="********"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn-submit">Connexion</button>
+
+        <div class="footer-text">
+          Pas encore de compte ?
+          <a href="../pages/register.html">Créer un compte</a>
+        </div>
+      </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+      let token = localStorage.getItem("token");
+      const doc = document;
+
+      const email = doc.getElementById("email");
+      const pass = doc.getElementById("password");
+      const form = doc.getElementById("loginForm");
+      const messageBox = doc.getElementById("message");
+
+      async function login(e) {
+        e.preventDefault();
+
+        let user = {
+          identifiant: email.value,
+          password: pass.value,
+        };
+        try {
+          console.log(user);
+          const res = await axios.post(
+            "http://127.0.0.1:2200/auth/login",
+            user,
+          );
+
+          if (res.status === 200 && res.data.token) {
+            localStorage.setItem("token", res.data.token);
+            messageBox.textContent = "Connexion réussie";
+            messageBox.style.color = "green";
+
+            setTimeout(() => {
+              location.href = "../index.html";
+            }, 1000);
+          } else {
+            console.log("Erreur :", res.data.message);
+            messageBox.textContent = "erreur: " + res.data.message;
+            messageBox.style.color = "red";
+            return;
+          }
+        } catch (error) {
+          console.log("Erreur interne :", error.message);
+          messageBox.textContent = "Erreur: " + error.message;
+          messageBox.style.color = "red";
+          return;
+        }
+      }
+
+      form.addEventListener("submit", login);
+    </script>
+  </body>
+</html>

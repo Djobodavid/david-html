@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liste des utilisateurs</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f5f7fa;
+        padding: 30px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      thead {
+        background: #2c3e50;
+        color: #fff;
+      }
+
+      th,
+      td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+      }
+
+      th {
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+      }
+
+      tbody tr:hover {
+        background-color: #f1f1f1;
+      }
+
+      tbody tr:nth-child(even) {
+        background-color: #fafafa;
+      }
+
+      td {
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Liste des utilisateurs</h2>
+    <table id="usersTable">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Prénoms</th>
+          <th>Age</th>
+          <th>Genre</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+      async function loadUsers() {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          console.log("Pas de token");
+          return;
+        }
+
+        try {
+          const res = await axios.get("http://127.0.0.1:2200/user/u", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          console.log(res.data);
+          const users =res.data.data;
+
+          const tbody = document.querySelector("#usersTable tbody");
+
+          tbody.innerHTML = users
+            .map(
+              (u) => `
+              <tr>
+                <td>${u.nom}</td>
+                <td>${u.prenoms}</td>
+                <td>${u.age}</td>
+                <td>${u.genre}</td>
+                <td>${u.email}</td>
+                <td>${u.telephone}</td>
+              </tr>
+            `
+            )
+            .join("");
+        } catch (err) {
+          console.error(
+            "Erreur récupération users :",
+            err.response?.data || err.message
+          );
+        }
+      }
+
+      loadUsers();
+    </script>
+
+  </body>
+</html>
